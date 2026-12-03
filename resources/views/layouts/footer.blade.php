@@ -14,7 +14,7 @@
                     <x-logo size="md" variant="full" :inverted="true" />
                 </a>
                 <p class="text-sm text-slate-400 font-medium leading-relaxed max-w-md">
-                    জরুরি মুহূর্তে রক্তের সন্ধানে বাংলাদেশের সবচেয়ে নির্ভরযোগ্য ভেরিফায়েড <br> প্ল্যাটফর্ম। এক ফোঁটা রক্ত, বাঁচাতে পারে একটি প্রাণ।
+                    জরুরি মুহূর্তে কাছের যোগ্য রক্তদাতা খুঁজে পাওয়ার <br> প্ল্যাটফর্ম। এক ফোঁটা রক্ত, বাঁচাতে পারে একটি প্রাণ।
                 </p>
                 {{-- Contact Info --}}
                 <div class="pt-2 flex flex-row flex-wrap xl:flex-nowrap items-center gap-3 w-full">

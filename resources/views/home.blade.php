@@ -28,7 +28,7 @@
         {{-- Badge --}}
         <div class="inline-flex items-center gap-2.5 bg-white border border-red-100 text-red-600 shadow-sm text-xs font-bold px-4 py-2 rounded-full mb-6 scroll-reveal" data-scroll-reveal>
             <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse flex-shrink-0"></span>
-            বাংলাদেশের সবচেয়ে বড় ভেরিফাইড ব্লাড ডোনার নেটওয়ার্ক
+            NID-যাচাইকৃত রক্তদাতার নেটওয়ার্ক
         </div>
 
         {{-- Headline --}}
@@ -40,7 +40,7 @@
         {{-- Subtitle --}}
         <p class="text-sm sm:text-lg text-slate-500 mb-8 max-w-2xl mx-auto leading-relaxed font-medium scroll-reveal" data-scroll-reveal>
             NID-ভেরিফাইড ডোনার নেটওয়ার্ক — জরুরি মুহূর্তে সঠিক রক্ত, সঠিক সময়ে।
-            ৬৪ জেলায় সক্রিয়, সম্পূর্ণ বিনামূল্যে।
+            দেশের ৬৪ জেলার জন্য, সম্পূর্ণ বিনামূল্যে।
         </p>
 
         {{-- CTAs --}}
@@ -59,7 +59,7 @@
 
         {{-- Trust pills --}}
         <div class="flex flex-wrap justify-center gap-2.5 mb-4 scroll-reveal" data-scroll-reveal>
-            @foreach(['🔒 ফোন নম্বর সর্বদা গোপন', '💳 NID ভেরিফাইড ডোনার', '📍 ৬৪ জেলায় সক্রিয়', '✅ সম্পূর্ণ বিনামূল্যে'] as $pill)
+            @foreach(['🔒 নম্বর দেখতে লগইন লাগে', '💳 NID ভেরিফাইড ডোনার', '📍 ৬৪ জেলার জন্য', '✅ সম্পূর্ণ বিনামূল্যে'] as $pill)
             <span class="inline-flex items-center gap-2 bg-slate-50 border border-slate-200 text-slate-600 text-[11px] sm:text-xs font-semibold px-3 py-1.5 rounded-full">{{ $pill }}</span>
             @endforeach
         </div>
@@ -167,7 +167,7 @@
         <div class="text-center mb-8">
             <div class="inline-flex items-center gap-2 bg-white/10 border border-white/20 text-white text-xs font-bold px-4 py-1.5 rounded-full mb-3 shadow-sm scroll-reveal" data-scroll-reveal>✦ কেন রক্তদূত?</div>
             <h2 class="text-3xl lg:text-4xl font-black text-white mb-2 tracking-tight scroll-reveal" data-scroll-reveal>একটি প্ল্যাটফর্ম, <span class="text-white/90">অসংখ্য সুবিধা</span></h2>
-            <p class="text-white/80 font-medium max-w-2xl mx-auto text-base scroll-reveal" data-scroll-reveal>রক্তদূত শুধু একটি ওয়েবসাইট নয় — এটি বাংলাদেশের সবচেয়ে নির্ভরযোগ্য জীবনরক্ষা নেটওয়ার্ক।</p>
+            <p class="text-white/80 font-medium max-w-2xl mx-auto text-base scroll-reveal" data-scroll-reveal>রক্তদূত শুধু একটি ওয়েবসাইট নয় — রোগীর পরিবার আর কাছের রক্তদাতাকে দ্রুত মিলিয়ে দেওয়ার একটি নেটওয়ার্ক।</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -601,7 +601,7 @@
         </h2>
         
         <p class="text-white/90 text-sm sm:text-base font-medium max-w-2xl mx-auto mb-8 leading-relaxed scroll-reveal" data-scroll-reveal>
-            আপনার একটি রক্তদান তিনটি প্রাণ বাঁচাতে পারে। বাংলাদেশের সবচেয়ে নির্ভরযোগ্য ভেরিফাইড ডোনার নেটওয়ার্কে এখনই যোগ দিন।
+            আপনার একটি রক্তদান তিনটি প্রাণ বাঁচাতে পারে। রক্তদূতের ভেরিফাইড ডোনার নেটওয়ার্কে এখনই যোগ দিন।
         </p>
 
         <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8 scroll-reveal" data-scroll-reveal>
@@ -622,7 +622,7 @@
                 মোবাইল নম্বর কখনো পাবলিক করা হয় না।
             </div>
             <div class="text-white/70 text-[10px] sm:text-xs font-semibold tracking-wide">
-                বিনামূল্যে &middot; NID ভেরিফায়েড নেটওয়ার্ক &middot; ৬৪ জেলায় সক্রিয়
+                বিনামূল্যে &middot; NID ভেরিফায়েড নেটওয়ার্ক &middot; ৬৪ জেলার জন্য
             </div>
         </div>
         
