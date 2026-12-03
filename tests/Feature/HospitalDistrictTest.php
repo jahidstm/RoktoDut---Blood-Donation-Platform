@@ -21,6 +21,10 @@ class HospitalDistrictTest extends TestCase
     {
         parent::setUp();
 
+        if (\Illuminate\Support\Facades\DB::getDriverName() !== 'sqlite') {
+            $this->markTestSkipped('Reproduces the old id-based bug, so it needs ids that start at 1 (fresh SQLite).');
+        }
+
         // Same order as public/data/bd_locations.json: কুমিল্লা gets id 1, which the old
         // seeder assumed was ঢাকা.
         $ctg = Division::create(['name' => 'চট্টগ্রাম']);

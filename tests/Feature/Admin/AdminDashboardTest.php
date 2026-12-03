@@ -22,9 +22,7 @@ class AdminDashboardTest extends TestCase
 
     public function test_the_database_accepts_a_rejected_donation_claim(): void
     {
-        $column = collect(DB::select("select sql from sqlite_master where name = 'blood_request_responses'"))->first();
-
-        $this->assertStringContainsString("'rejected'", $column->sql);
+        $this->assertStringContainsString("'rejected'", $this->tableDefinition('blood_request_responses'));
     }
 
     public function test_the_overview_renders_with_every_queue_card(): void

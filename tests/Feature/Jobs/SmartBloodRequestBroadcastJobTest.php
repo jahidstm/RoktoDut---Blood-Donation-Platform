@@ -46,7 +46,7 @@ class SmartBloodRequestBroadcastJobTest extends TestCase
             'status' => 'pending',
             'contact_number' => '01711111111',
             'location_text' => 'Dhaka Medical',
-            'urgency' => 'high',
+            'urgency' => 'urgent',
             'needed_at' => now()->addDays(1),
         ]);
 

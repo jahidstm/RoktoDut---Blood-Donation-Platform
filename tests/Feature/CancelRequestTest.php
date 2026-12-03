@@ -102,7 +102,6 @@ class CancelRequestTest extends TestCase
         $this->artisan('requests:expire')->assertSuccessful();
 
         $this->assertSame('expired', $request->fresh()->status);
-        $column = DB::selectOne("select sql from sqlite_master where name = 'blood_requests'");
-        $this->assertStringContainsString("'expired'", $column->sql);
+        $this->assertStringContainsString("'expired'", $this->tableDefinition('blood_requests'));
     }
 }

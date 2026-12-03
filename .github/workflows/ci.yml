@@ -54,6 +54,63 @@ jobs:
       # phpunit.xml forces an in-memory SQLite database, array cache/session and sync queue.
       - run: php artisan test --ansi
 
+  # SQLite hid two enum bugs that broke production behaviour on MySQL, so the suite runs on both.
+  laravel-mysql:
+    name: Laravel tests (PHP 8.2, MySQL 8.4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: roktodut_test
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -proot"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: roktodut_test
+      DB_USERNAME: root
+      DB_PASSWORD: root
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: mbstring, pdo_mysql, gd, exif, fileinfo, zip, intl, bcmath
+          coverage: none
+
+      - name: Cache Composer downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      - run: composer install --no-interaction --no-progress --prefer-dist
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+      - name: Prepare environment (no real secrets are used in CI)
+        run: |
+          cp .env.example .env
+          php artisan key:generate --ansi
+          php artisan config:clear --ansi
+
+      # The job's DB_* variables take precedence over phpunit.xml's SQLite defaults.
+      - run: php artisan test --ansi
+
   ml-service:
     name: ML service tests (Python 3.12)
     runs-on: ubuntu-latest
