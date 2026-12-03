@@ -258,7 +258,7 @@ php artisan analytics:export              # one row per request, for Power BI or
 ## Testing
 
 ```bash
-php artisan test                               # 193 tests, in-memory SQLite
+php artisan test                               # 194 tests, SQLite in memory (CI also runs MySQL)
 cd roktodut-ml-service && python -m pytest     # 100 tests
 ```
 
@@ -280,6 +280,7 @@ Testing against real data paths also exposed problems in the original code, all 
 
 | Topic | Document |
 |---|---|
+| Production deployment | [docs/DEPLOY.md](docs/DEPLOY.md) |
 | Donor response model | [docs/ml/RESPONSE_MODEL.md](docs/ml/RESPONSE_MODEL.md) |
 | Chatbot and retrieval | [docs/ml/CHATBOT_RAG.md](docs/ml/CHATBOT_RAG.md) |
 | Demand forecast | [docs/ml/DEMAND_FORECAST.md](docs/ml/DEMAND_FORECAST.md) |
@@ -294,7 +295,7 @@ Testing against real data paths also exposed problems in the original code, all 
   a transfusion authority, and the public FAQ still disagrees with the app on intervals.
 - The response model would learn only from donors the rules already chose (selection bias),
   so it needs deliberate exploration before it can be trusted.
-- Not yet deployed or independently security tested.
+- Not yet deployed or independently security tested. The deployment runbook is in [docs/DEPLOY.md](docs/DEPLOY.md).
 - RoktoDut connects people. It does not give medical advice; hospitals do the screening and
   cross-matching.
 
