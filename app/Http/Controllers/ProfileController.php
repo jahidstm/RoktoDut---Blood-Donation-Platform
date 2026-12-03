@@ -320,29 +320,17 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
-        // 🛡️ Data Privacy: ডিলিট করার আগে সেন্সিটিভ ফাইলগুলো স্টোরেজ থেকে মুছে ফেলা
-        if ($user->nid_path && \Illuminate\Support\Facades\Storage::disk('private')->exists($user->nid_path)) {
-            \Illuminate\Support\Facades\Storage::disk('private')->delete($user->nid_path);
-        }
+        // Data privacy: remove the user's uploaded files before the account. Proofs moved from the
+        // public to the private disk, so older files may still be on public.
+        $files = array_merge(
+            [$user->nid_path, $user->medical_clearance_document, $user->profile_image],
+            \App\Models\BloodRequestResponse::where('user_id', $user->id)->whereNotNull('proof_image_path')->pluck('proof_image_path')->all(),
+            \App\Models\OfflineDonationClaim::where('donor_id', $user->id)->whereNotNull('proof_path')->pluck('proof_path')->all(),
+        );
 
-        // 🛡️ Data Privacy: ডোনারের আপলোড করা প্রমাণাদি (Offline / Online) মুছে ফেলা
-        $responsesWithProofs = \App\Models\BloodRequestResponse::where('user_id', $user->id)
-            ->whereNotNull('proof_image_path')
-            ->get();
-            
-        foreach ($responsesWithProofs as $response) {
-            if (\Illuminate\Support\Facades\Storage::disk('public')->exists($response->proof_image_path)) {
-                \Illuminate\Support\Facades\Storage::disk('public')->delete($response->proof_image_path);
-            }
-        }
-
-        $offlineClaimsWithProofs = \App\Models\OfflineDonationClaim::where('donor_id', $user->id)
-            ->whereNotNull('proof_path')
-            ->get();
-            
-        foreach ($offlineClaimsWithProofs as $claim) {
-            if (\Illuminate\Support\Facades\Storage::disk('public')->exists($claim->proof_path)) {
-                \Illuminate\Support\Facades\Storage::disk('public')->delete($claim->proof_path);
+        foreach (array_filter($files) as $path) {
+            foreach (['private', 'public'] as $disk) { // 'local' shares the private root
+                Storage::disk($disk)->delete($path);
             }
         }
 

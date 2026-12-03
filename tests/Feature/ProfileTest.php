@@ -79,6 +79,38 @@ class ProfileTest extends TestCase
         $this->assertNull($user->fresh());
     }
 
+    public function test_deleting_an_account_removes_the_users_uploaded_files(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('private');
+        \Illuminate\Support\Facades\Storage::fake('public');
+        $private = \Illuminate\Support\Facades\Storage::disk('private');
+        $public = \Illuminate\Support\Facades\Storage::disk('public');
+
+        $user = User::factory()->create([
+            'nid_path' => 'nid_uploads/a.jpg',
+            'medical_clearance_document' => 'private/medical_documents/b.pdf',
+            'profile_image' => 'profile_images/c.jpg',
+        ]);
+        $private->put('nid_uploads/a.jpg', 'x');
+        $private->put('private/medical_documents/b.pdf', 'x');
+        $public->put('profile_images/c.jpg', 'x');
+        $public->put('offline_donation_proofs/old.jpg', 'x'); // uploaded before proofs moved to private
+        $private->put('offline_donation_proofs/new.jpg', 'x');
+        $private->put('offline_donation_proofs/someone-else.jpg', 'x');
+
+        $district = \App\Models\District::create(['division_id' => \App\Models\Division::create(['name' => 'ঢাকা'])->id, 'name' => 'ঢাকা']);
+        \App\Models\OfflineDonationClaim::insert([
+            ['donor_id' => $user->id, 'proof_path' => 'offline_donation_proofs/old.jpg', 'recipient_phone' => '01700000000', 'patient_name' => 'P', 'donation_date' => now()->toDateString(), 'ip_hash' => str_repeat('a', 64), 'recipient_phone_normalized' => '01700000000', 'district_id' => $district->id, 'created_at' => now(), 'updated_at' => now()],
+            ['donor_id' => $user->id, 'proof_path' => 'offline_donation_proofs/new.jpg', 'recipient_phone' => '01700000000', 'patient_name' => 'P', 'donation_date' => now()->toDateString(), 'ip_hash' => str_repeat('a', 64), 'recipient_phone_normalized' => '01700000000', 'district_id' => $district->id, 'created_at' => now(), 'updated_at' => now()],
+        ]);
+
+        $this->actingAs($user)->delete('/profile', ['password' => 'password'])->assertRedirect('/');
+
+        $private->assertMissing(['nid_uploads/a.jpg', 'private/medical_documents/b.pdf', 'offline_donation_proofs/new.jpg']);
+        $public->assertMissing(['profile_images/c.jpg', 'offline_donation_proofs/old.jpg']);
+        $private->assertExists('offline_donation_proofs/someone-else.jpg');
+    }
+
     public function test_correct_password_must_be_provided_to_delete_account(): void
     {
         $user = User::factory()->create();
