@@ -129,27 +129,5 @@
             });
         </script>
 
-        {{-- Lenis smooth scrolling --}}
-        <script src="https://unpkg.com/@studio-freight/lenis@1.0.42/bundled/lenis.min.js"></script>
-        <script>
-            (() => {
-                const lenis = new Lenis({
-                    smoothWheel: true,
-                    normalizeWheel: true,
-                    syncTouch: true,
-                });
-
-                lenis.on('scroll', () => {
-                    window.dispatchEvent(new Event('scroll'));
-                });
-
-                function raf(time) {
-                    lenis.raf(time);
-                    requestAnimationFrame(raf);
-                }
-
-                requestAnimationFrame(raf);
-            })();
-        </script>
     </body>
 </html>
