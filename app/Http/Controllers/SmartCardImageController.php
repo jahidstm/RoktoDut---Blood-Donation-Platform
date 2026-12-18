@@ -26,16 +26,20 @@ class SmartCardImageController extends Controller
                 File::makeDirectory($directory, 0755, true, true);
             }
 
-            // Fallback template generation if it doesn't exist
+            // Fallback template generation in writable private storage (public/ may be read-only in production)
             $templatePath = public_path('images/smart-card-pass-template.png');
             if (!file_exists($templatePath)) {
-                if (!File::isDirectory(public_path('images'))) {
-                    File::makeDirectory(public_path('images'), 0755, true, true);
+                $templateDir = storage_path('app/private/smart-cards/templates');
+                $templatePath = $templateDir . '/smart-card-pass-template.png';
+                if (!file_exists($templatePath)) {
+                    if (!File::isDirectory($templateDir)) {
+                        File::makeDirectory($templateDir, 0755, true, true);
+                    }
+                    $img = imagecreatetruecolor(1080, 1920); // 9:16
+                    imagefill($img, 0, 0, imagecolorallocate($img, 15, 23, 42)); // dark background
+                    imagepng($img, $templatePath);
+                    imagedestroy($img);
                 }
-                $img = imagecreatetruecolor(1080, 1920); // 9:16
-                imagefill($img, 0, 0, imagecolorallocate($img, 15, 23, 42)); // dark background
-                imagepng($img, $templatePath);
-                imagedestroy($img);
             }
 
             $fontPath = public_path('fonts/Inter-Black.ttf');
@@ -105,16 +109,20 @@ class SmartCardImageController extends Controller
                 File::makeDirectory($directory, 0755, true, true);
             }
 
-            // Fallback template generation
+            // Fallback template generation in writable private storage (public/ may be read-only in production)
             $templatePath = public_path('images/smart-card-og-template.png');
             if (!file_exists($templatePath)) {
-                if (!File::isDirectory(public_path('images'))) {
-                    File::makeDirectory(public_path('images'), 0755, true, true);
+                $templateDir = storage_path('app/private/smart-cards/templates');
+                $templatePath = $templateDir . '/smart-card-og-template.png';
+                if (!file_exists($templatePath)) {
+                    if (!File::isDirectory($templateDir)) {
+                        File::makeDirectory($templateDir, 0755, true, true);
+                    }
+                    $img = imagecreatetruecolor(1200, 630); // 16:9
+                    imagefill($img, 0, 0, imagecolorallocate($img, 15, 23, 42)); // dark background
+                    imagepng($img, $templatePath);
+                    imagedestroy($img);
                 }
-                $img = imagecreatetruecolor(1200, 630); // 16:9
-                imagefill($img, 0, 0, imagecolorallocate($img, 15, 23, 42)); // dark background
-                imagepng($img, $templatePath);
-                imagedestroy($img);
             }
 
             $fontPath = public_path('fonts/Inter-Black.ttf');

@@ -61,8 +61,10 @@ Route::get('/verify/{token}', [PublicVerificationController::class, 'show'])
     ->middleware('throttle:60,1')
     ->name('public.verify');
 Route::get('/verify/{token}/download-pass', [SmartCardImageController::class, 'downloadPass'])
+    ->middleware('throttle:30,1')
     ->name('public.verify.download');
 Route::get('/verify/{token}/og-image.png', [SmartCardImageController::class, 'socialOg'])
+    ->middleware('throttle:30,1')
     ->name('public.verify.og');
 
 // ── Blood Donation Certificate (Public — no auth required) ────────────────
@@ -525,9 +527,11 @@ Route::get('/blood-bank', [BloodBankController::class, 'index'])->name('blood-ba
 Route::get('/blood-bank/{organization}', [BloodBankController::class, 'show'])->name('blood-bank.show');
 
 // --- ৭. AJAX লোকেশন রাউটস ---
-Route::get('/ajax/divisions', [LocationController::class, 'getDivisions']);
-Route::get('/ajax/districts/{division_id}', [LocationController::class, 'getDistricts']);
-Route::get('/ajax/upazilas/{district_id}', [LocationController::class, 'getUpazilas']);
+Route::middleware('throttle:60,1')->group(function () {
+    Route::get('/ajax/divisions', [LocationController::class, 'getDivisions']);
+    Route::get('/ajax/districts/{division_id}', [LocationController::class, 'getDistricts']);
+    Route::get('/ajax/upazilas/{district_id}', [LocationController::class, 'getUpazilas']);
+});
 
 // --- ৮. হসপিটাল অটোকমপ্লিট API ---
 Route::get('/api/hospitals/search', [HospitalController::class, 'search'])

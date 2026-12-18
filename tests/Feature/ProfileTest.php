@@ -93,6 +93,8 @@ class ProfileTest extends TestCase
         ]);
         $private->put('nid_uploads/a.jpg', 'x');
         $private->put('private/medical_documents/b.pdf', 'x');
+        $private->put("smart-cards/passes/pass-{$user->id}.png", 'x');
+        $private->put("smart-cards/og-images/og-{$user->id}.png", 'x');
         $public->put('profile_images/c.jpg', 'x');
         $public->put('offline_donation_proofs/old.jpg', 'x'); // uploaded before proofs moved to private
         $private->put('offline_donation_proofs/new.jpg', 'x');
@@ -106,7 +108,13 @@ class ProfileTest extends TestCase
 
         $this->actingAs($user)->delete('/profile', ['password' => 'password'])->assertRedirect('/');
 
-        $private->assertMissing(['nid_uploads/a.jpg', 'private/medical_documents/b.pdf', 'offline_donation_proofs/new.jpg']);
+        $private->assertMissing([
+            'nid_uploads/a.jpg',
+            'private/medical_documents/b.pdf',
+            'offline_donation_proofs/new.jpg',
+            "smart-cards/passes/pass-{$user->id}.png",
+            "smart-cards/og-images/og-{$user->id}.png",
+        ]);
         $public->assertMissing(['profile_images/c.jpg', 'offline_donation_proofs/old.jpg']);
         $private->assertExists('offline_donation_proofs/someone-else.jpg');
     }
@@ -127,5 +135,26 @@ class ProfileTest extends TestCase
             ->assertRedirect('/profile');
 
         $this->assertNotNull($user->fresh());
+    }
+
+    public function test_org_admin_without_verified_organization_cannot_view_independent_donors_nid(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('private');
+        \Illuminate\Support\Facades\Storage::disk('private')->put('nid_uploads/secret.jpg', 'nid-bytes');
+
+        $donor = User::factory()->create([
+            'role' => 'donor',
+            'organization_id' => null,
+            'nid_path' => 'nid_uploads/secret.jpg',
+        ]);
+
+        $orphanedOrgAdmin = User::factory()->create([
+            'role' => 'org_admin',
+            'organization_id' => null,
+        ]);
+
+        $this->actingAs($orphanedOrgAdmin)
+            ->get(route('donor.view_nid', $donor->id))
+            ->assertForbidden();
     }
 }

@@ -13,9 +13,9 @@ class TelegramService
 
     public function __construct()
     {
-        $this->token       = config('services.telegram.token', '');
+        $this->token       = (string) (config('services.telegram.token') ?? '');
         $this->baseUrl     = "https://api.telegram.org/bot{$this->token}";
-        $this->adminChatId = config('services.telegram.admin_chat_id', '');
+        $this->adminChatId = (string) (config('services.telegram.admin_chat_id') ?? '');
     }
 
     // ─────────────────────────────────────────────────────────────
@@ -92,19 +92,25 @@ class TelegramService
             'urgent'    => '⚠️ আর্জেন্ট (Urgent)',
             default     => '🩸 সাধারণ (Normal)',
         };
-        $component = $data['component'] ?? 'Whole Blood';
+        $component  = e((string) ($data['component'] ?? 'Whole Blood'));
+        $bloodGroup = e((string) ($data['blood_group'] ?? ''));
+        $hospital   = e((string) ($data['hospital'] ?? ''));
+        $location   = e((string) ($data['location'] ?? ''));
+        $bagsNeeded = e((string) ($data['bags_needed'] ?? ''));
+        $neededAt   = e((string) ($data['needed_at'] ?? ''));
+        $requestUrl = e((string) ($data['request_url'] ?? ''));
 
         $text = <<<MSG
 🔴 <b>নতুন রক্তের অনুরোধ! {$urgencyLabel}</b>
 
-🩸 <b>রক্তের গ্রুপ:</b> {$data['blood_group']}
+🩸 <b>রক্তের গ্রুপ:</b> {$bloodGroup}
 🧪 <b>কম্পোনেন্ট:</b> {$component}
-🏥 <b>হাসপাতাল:</b> {$data['hospital']}
-📍 <b>লোকেশন:</b> {$data['location']}
-📦 <b>ব্যাগ প্রয়োজন:</b> {$data['bags_needed']}
-⏰ <b>কখন লাগবে:</b> {$data['needed_at']}
+🏥 <b>হাসপাতাল:</b> {$hospital}
+📍 <b>লোকেশন:</b> {$location}
+📦 <b>ব্যাগ প্রয়োজন:</b> {$bagsNeeded}
+⏰ <b>কখন লাগবে:</b> {$neededAt}
 
-👉 <a href="{$data['request_url']}">এখানে ক্লিক করে রেসপন্ড করুন</a>
+👉 <a href="{$requestUrl}">এখানে ক্লিক করে রেসপন্ড করুন</a>
 
 <i>আপনি রক্তদূতের ডোনার হিসেবে নিবন্ধিত বলে এই অ্যালার্ট পেয়েছেন।</i>
 MSG;
@@ -117,10 +123,11 @@ MSG;
     // ─────────────────────────────────────────────────────────────
     public function sendWelcomeMessage(string|int $chatId, string $donorName): bool
     {
+        $safeDonorName = e($donorName);
         $text = <<<MSG
 ✅ <b>সংযোগ সফল হয়েছে!</b>
 
-স্বাগতম, <b>{$donorName}</b>! 🎉
+স্বাগতম, <b>{$safeDonorName}</b>! 🎉
 
 আপনার টেলিগ্রাম অ্যাকাউন্ট <b>রক্তদূত</b> প্ল্যাটফর্মের সাথে সংযুক্ত হয়েছে।
 
@@ -141,17 +148,22 @@ MSG;
         string $donorPhone,
         string $requestUrl
     ): bool {
+        $safeDonorName       = e($donorName);
+        $safeDonorBloodGroup = e($donorBloodGroup);
+        $safeDonorPhone      = e($donorPhone);
+        $safeRequestUrl      = e($requestUrl);
+
         $text = <<<MSG
 🚨 <b>জরুরি: একজন রক্তদাতা আপনার রিকোয়েস্টে সাড়া দিয়েছেন!</b>
 
-👤 <b>দাতা:</b> {$donorName}
-🩸 <b>গ্রুপ:</b> {$donorBloodGroup}
+👤 <b>দাতা:</b> {$safeDonorName}
+🩸 <b>গ্রুপ:</b> {$safeDonorBloodGroup}
 
-📞 <b>এখনই কল দিন:</b> <code>{$donorPhone}</code>
+📞 <b>এখনই কল দিন:</b> <code>{$safeDonorPhone}</code>
 
 <i>এই নম্বরে কল করুন এবং দাতাকে আসার ব্যবস্থা করুন। দাতার সাথে হাসপাতালের ঠিকানা শেয়ার করুন।</i>
 
-👉 <a href="{$requestUrl}">রিকোয়েস্ট ডিটেইলস দেখুন</a>
+👉 <a href="{$safeRequestUrl}">রিকোয়েস্ট ডিটেইলস দেখুন</a>
 
 <i>— রক্তদূত প্ল্যাটফর্ম</i>
 MSG;

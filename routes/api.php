@@ -8,10 +8,13 @@ use App\Http\Controllers\FcmTokenController;
 use App\Http\Controllers\Api\SpatialHeatmapController;
 
 // এখন থেকে এই রাউটটি হবে: /api/locations
-Route::get('/locations', [LocationController::class, 'getLocations'])->name('api.locations');
+Route::get('/locations', [LocationController::class, 'getLocations'])
+    ->middleware('throttle:60,1')
+    ->name('api.locations');
 
 // Geo-Spatial Demand Heatmap API (Public — no auth required for live map data)
 Route::get('/analytics/spatial-heatmap', [SpatialHeatmapController::class, 'data'])
+    ->middleware('throttle:60,1')
     ->name('api.analytics.spatial-heatmap');
 
 Route::middleware('auth:sanctum')

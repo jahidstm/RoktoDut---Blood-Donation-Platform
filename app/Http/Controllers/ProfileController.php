@@ -323,7 +323,13 @@ class ProfileController extends Controller
         // Data privacy: remove the user's uploaded files before the account. Proofs moved from the
         // public to the private disk, so older files may still be on public.
         $files = array_merge(
-            [$user->nid_path, $user->medical_clearance_document, $user->profile_image],
+            [
+                $user->nid_path,
+                $user->medical_clearance_document,
+                $user->profile_image,
+                "smart-cards/passes/pass-{$user->id}.png",
+                "smart-cards/og-images/og-{$user->id}.png",
+            ],
             \App\Models\BloodRequestResponse::where('user_id', $user->id)->whereNotNull('proof_image_path')->pluck('proof_image_path')->all(),
             \App\Models\OfflineDonationClaim::where('donor_id', $user->id)->whereNotNull('proof_path')->pluck('proof_path')->all(),
         );
@@ -351,10 +357,14 @@ class ProfileController extends Controller
     {
         $user = \App\Models\User::findOrFail($id);
 
-        // পারমিশন চেক: নিজে অথবা অ্যাডমিন অথবা নিজ প্রতিষ্ঠানের অ্যাডমিন কি না
-        $isOwner = $request->user()->id === $user->id;
-        $isAdmin = $request->user()->isAdmin();
-        $isOrgAdmin = $request->user()->isOrgAdmin() && $request->user()->organization_id === $user->organization_id;
+        // পারমিশন চেক: নিজে অথবা অ্যাডমিন অথবা ভেরিফাইড নিজ প্রতিষ্ঠানের অ্যাডমিন কি না
+        $viewer = $request->user();
+        $isOwner = $viewer->id === $user->id;
+        $isAdmin = $viewer->isAdmin();
+        $isOrgAdmin = $viewer->isOrgAdmin()
+            && $viewer->organization_id !== null
+            && $viewer->organization?->status === 'verified'
+            && $viewer->organization_id === $user->organization_id;
 
         if (!$isOwner && !$isAdmin && !$isOrgAdmin) {
             abort(403, 'এই ডকুমেন্টটি দেখার অনুমতি আপনার নেই।');
@@ -383,7 +393,10 @@ class ProfileController extends Controller
         }
 
         $viewer = $request->user();
-        $isOrgAdmin = $viewer->isOrgAdmin() && $viewer->organization_id === $user->organization_id;
+        $isOrgAdmin = $viewer->isOrgAdmin()
+            && $viewer->organization_id !== null
+            && $viewer->organization?->status === 'verified'
+            && $viewer->organization_id === $user->organization_id;
 
         if (!$isOrgAdmin) {
             abort(403, 'এই ডকুমেন্টটি দেখার অনুমতি আপনার নেই।');

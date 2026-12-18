@@ -292,7 +292,7 @@ Testing against real data paths also exposed problems in the original code, all 
 
 - No real users or outcomes yet. Every ML figure comes from simulators or author-written sets.
 - Medical thresholds (donation intervals, haemoglobin, age, weight) have not been verified by
-  a transfusion authority, and the public FAQ still disagrees with the app on intervals.
+  a transfusion authority.
 - The response model would learn only from donors the rules already chose (selection bias),
   so it needs deliberate exploration before it can be trusted.
 - Not yet deployed or independently security tested. The deployment runbook is in [docs/DEPLOY.md](docs/DEPLOY.md).

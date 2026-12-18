@@ -39,9 +39,9 @@ return Application::configure(basePath: dirname(__DIR__))
                 try {
                     $telegram = app(\App\Services\TelegramService::class);
                     $message = "🚨 <b>System Error!</b>\n\n"
-                        . "<b>Message:</b> " . \Illuminate\Support\Str::limit($e->getMessage(), 100) . "\n"
-                        . "<b>File:</b> " . $e->getFile() . ":" . $e->getLine() . "\n"
-                        . "<b>URL:</b> " . request()->fullUrl() . "\n"
+                        . "<b>Message:</b> " . e(\Illuminate\Support\Str::limit($e->getMessage(), 100)) . "\n"
+                        . "<b>File:</b> " . e($e->getFile()) . ":" . $e->getLine() . "\n"
+                        . "<b>URL:</b> " . e(request()->url()) . "\n"
                         . "<b>User ID:</b> " . (auth()->id() ?? 'Guest');
 
                     $telegram->sendAdminAlert($message);
